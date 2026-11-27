@@ -174,30 +174,56 @@
     email: 'Email', city: 'City', state: 'State', country: 'Country', pincode: 'Pincode',
   };
 
-  // payload = { pilgrims: [profile, ...], general: {...} }
+  // Is a pilgrim details form on the page right now?
+  function hasForm() {
+    return findRows(TTD_FORM_MAP).length > 0;
+  }
+
+  // Index of the first row whose Name box is still empty, or -1.
+  function firstEmptyRow() {
+    const map = TTD_FORM_MAP;
+    return findRows(map).findIndex((row) => {
+      const box = findAll(row, map.pilgrim.name)[0];
+      return box && !box.value.trim();
+    });
+  }
+
+  // payload = {
+  //   pilgrims: [profile, ...],   filled into consecutive rows
+  //   general: {...},             general details (optional)
+  //   startRow: 0,                first row to fill (0 = row 1)
+  //   generalOnlyEmpty: false,    true = don't overwrite general boxes that already have text
+  //   single: false,              true = one person from the on-page buttons (no row-count notes)
+  // }
   async function fill(payload) {
     const map = TTD_FORM_MAP;
     const started = performance.now();
     const problems = [];
     const typed = []; // [box, value] pairs to double-check at the end
 
-    const rows = findRows(map);
+    const allRows = findRows(map);
+    const startRow = Math.max(0, payload.startRow || 0);
+    const rows = allRows.slice(startRow);
     const pilgrims = payload.pilgrims || [];
 
-    if (!rows.length) {
+    if (!allRows.length) {
       return { ok: false, message: 'No pilgrim details form found on this page. Open the Pilgrim Details step first.' };
+    }
+    if (!rows.length && pilgrims.length) {
+      return { ok: false, message: 'All pilgrim rows are already filled.' };
     }
 
     const count = Math.min(rows.length, pilgrims.length);
     for (let i = 0; i < count; i++) {
       const row = rows[i];
       const person = pilgrims[i];
+      const rowNo = startRow + i + 1;
       for (const key of map.pilgrimOrder) {
         const spec = map.pilgrim[key];
         const box = findAll(row, spec)[0];
         const result = await fillField(box, person[key], spec);
-        if (result !== 'ok') problems.push(`Row ${i + 1} ${LABELS[key]}: ${result}`);
-        else if (!spec.dropdown) typed.push([box, String(person[key]), `Row ${i + 1} ${LABELS[key]}`]);
+        if (result !== 'ok') problems.push(`Row ${rowNo} ${LABELS[key]}: ${result}`);
+        else if (!spec.dropdown) typed.push([box, String(person[key]), `Row ${rowNo} ${LABELS[key]}`]);
       }
     }
 
@@ -207,6 +233,7 @@
         const spec = map.general[key];
         const box = findAll(document, spec).filter(isVisible)[0];
         if (!box) continue; // some pages may not ask for every general field
+        if (payload.generalOnlyEmpty && box.value.trim()) continue;
         const result = await fillField(box, payload.general[key], spec);
         if (result !== 'ok') problems.push(`${LABELS[key]}: ${result}`);
         else { typed.push([box, String(payload.general[key]), LABELS[key]]); generalFilled = true; }
@@ -220,7 +247,9 @@
     });
 
     const notes = [];
-    if (pilgrims.length > rows.length) {
+    if (payload.single) {
+      // one person at a time: no row-count advice needed
+    } else if (pilgrims.length > rows.length) {
       notes.push(`The page has ${rows.length} pilgrim row(s) but ${pilgrims.length} are ticked: only the first ${rows.length} were filled. Check "No. of Pilgrims".`);
     } else if (rows.length > pilgrims.length) {
       notes.push(`The page has ${rows.length} rows but only ${pilgrims.length} pilgrim(s) are ticked: row ${pilgrims.length + 1} onward left empty.`);
@@ -228,6 +257,7 @@
 
     return {
       ok: problems.length === 0,
+      firstRow: startRow + 1,
       filledRows: count,
       totalRows: rows.length,
       generalFilled,
@@ -237,5 +267,5 @@
     };
   }
 
-  window.__ttdAutofill = { fill };
+  window.__ttdAutofill = { fill, hasForm, firstEmptyRow };
 })();

@@ -10,6 +10,21 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://ttdevasthanams.ap.gov.in/*",
+        "file:///*/test/practice-form.html"
+      ],
+      "js": [
+        "lib/storage.js",
+        "mappings/ttd-form.js",
+        "content/autofill.js",
+        "content/floating-bar.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
   "options_ui": {
     "page": "options/options.html",
     "open_in_tab": true
