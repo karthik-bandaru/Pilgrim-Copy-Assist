@@ -13,6 +13,8 @@
 
   let data = null;
   let selected = new Set();
+  let pageType = 'other';
+  let activeTabId = null;
 
   function el(tag, props = {}, children = []) {
     const node = document.createElement(tag);
@@ -42,7 +44,9 @@
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       kind = pageKind(tab && tab.url);
+      activeTabId = tab ? tab.id : null;
     } catch (e) { /* ignore */ }
+    pageType = kind;
 
     const box = $('#page-status');
     box.className = 'page-status ' + kind;
@@ -108,9 +112,82 @@
       g.textContent = `✓ General details: ${data.general.city}, ${data.general.pincode}`;
     }
 
-    // Filling itself arrives in Phase 4.
-    $('#fill-btn').disabled = true;
-    $('#fill-note').textContent = 'Filling is switched on in the next step (Phase 4).';
+    updateFillButton();
+  }
+
+  // The Fill button only works on the TTD site or the practice page, and
+  // only when at least one pilgrim is ticked.
+  function updateFillButton() {
+    const btn = $('#fill-btn');
+    const note = $('#fill-note');
+    if (pageType === 'other') {
+      btn.disabled = true;
+      note.textContent = 'Open the TTD pilgrim details page, then click Fill.';
+    } else if (selected.size === 0) {
+      btn.disabled = true;
+      note.textContent = 'Tick at least one pilgrim.';
+    } else if (pageType === 'practice' && !chrome.extension.isAllowedFileSchemeAccess()) {
+      btn.disabled = true;
+      note.textContent = 'To test on the practice page, turn on "Allow access to file URLs" for this extension in chrome://extensions.';
+    } else {
+      btn.disabled = false;
+      note.textContent = 'Fills the form only. You check it and press Continue yourself.';
+    }
+  }
+
+  // ---------- filling ----------
+
+  async function fillForm() {
+    const btn = $('#fill-btn');
+    btn.disabled = true;
+    btn.textContent = 'Filling…';
+    const payload = {
+      pilgrims: orderedSelection().map(({ name, age, gender, idType, idNumber }) => ({ name, age, gender, idType, idNumber })),
+      general: data.general,
+    };
+    let result;
+    try {
+      // 1. Put the mapping + engine into the page (harmless if already there).
+      await chrome.scripting.executeScript({
+        target: { tabId: activeTabId },
+        files: ['mappings/ttd-form.js', 'content/autofill.js'],
+      });
+      // 2. Run it with the ticked pilgrims.
+      const [run] = await chrome.scripting.executeScript({
+        target: { tabId: activeTabId },
+        func: (p) => window.__ttdAutofill.fill(p),
+        args: [payload],
+      });
+      result = run && run.result ? run.result : { ok: false, message: 'The page did not answer. Reload it and try again.' };
+    } catch (e) {
+      result = { ok: false, message: 'Could not fill this page: ' + e.message };
+    }
+    showResult(result);
+    btn.textContent = '⚡ Fill form';
+    updateFillButton();
+  }
+
+  function showResult(r) {
+    const box = $('#fill-result');
+    box.hidden = false;
+    box.className = 'fill-result' + (r.ok ? '' : ' bad');
+    box.replaceChildren();
+
+    if (r.message) {
+      box.append(el('div', { text: r.message }));
+      return;
+    }
+    const general = r.generalFilled ? ' + general details' : '';
+    box.append(el('div', {
+      text: r.ok
+        ? `✓ Filled ${r.filledRows} pilgrim(s)${general} in ${r.ms} ms.`
+        : `Filled with ${r.problems.length} problem(s):`,
+    }));
+    if (r.problems.length) {
+      box.append(el('ul', {}, r.problems.map((p) => el('li', { text: p }))));
+    }
+    r.notes.forEach((n) => box.append(el('div', { class: 'note', text: '⚠ ' + n })));
+    box.append(el('div', { class: 'remind', text: 'Check every field, then type the CAPTCHA (if any) and press Continue yourself.' }));
   }
 
   // ---------- buttons ----------
@@ -121,6 +198,7 @@
   }
 
   $('#profiles-btn').addEventListener('click', openProfiles);
+  $('#fill-btn').addEventListener('click', fillForm);
   $('#add-first-btn').addEventListener('click', openProfiles);
   $('#clear-btn').addEventListener('click', async () => {
     selected.clear();
@@ -131,11 +209,12 @@
   // ---------- start ----------
 
   async function start() {
-    showPageStatus();
+    const statusReady = showPageStatus();
     data = await TTDStorage.load();
     // Forget ticks for pilgrims that have since been deleted.
     const ids = new Set(data.profiles.map((p) => p.id));
     selected = new Set((await TTDStorage.loadSelection()).filter((id) => ids.has(id)));
+    await statusReady;
     render();
   }
 

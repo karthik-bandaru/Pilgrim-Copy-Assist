@@ -108,3 +108,17 @@ section { padding: 12px 14px 14px; }
 .general-status.missing { background: #fff6e8; color: var(--warn); }
 
 .fill { width: 100%; padding: 11px; font-size: 15px; }
+
+.fill-result {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  background: #f4faf4;
+  color: var(--ok);
+}
+.fill-result.bad { background: #fdf0ef; color: var(--error); }
+.fill-result ul { margin: 6px 0 0; padding-left: 18px; }
+.fill-result .note { color: var(--warn); margin-top: 6px; }
+.fill-result .remind { color: var(--ink); margin-top: 6px; font-weight: 600; }
