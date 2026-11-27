@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pilgrim Profiles – TTD Smart Booking Autofill</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="top">
+    <img src="../icons/icon48.png" alt="" width="40" height="40">
+    <div>
+      <h1>Pilgrim Profiles</h1>
+      <p class="sub">Saved on this computer only. Never uploaded anywhere.</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== Pilgrims ===== -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Pilgrims <span id="count" class="count"></span></h2>
+        <button id="add-btn" class="primary" type="button">+ Add pilgrim</button>
+      </div>
+      <p class="hint">The order here is the order they fill on the TTD page: Person 1 goes in the first row, Person 2 in the second, and so on.</p>
+
+      <ol id="profile-list" class="profile-list"></ol>
+      <p id="empty" class="empty" hidden>No pilgrims yet. Click <b>+ Add pilgrim</b> to start.</p>
+
+      <!-- Add / edit form (hidden until needed) -->
+      <form id="pilgrim-form" class="pilgrim-form" novalidate hidden>
+        <h3 id="form-title">Add pilgrim</h3>
+        <div class="grid">
+          <label class="wide">Name <small>(as on ID, English letters only)</small>
+            <input name="name" maxlength="80" autocomplete="off" spellcheck="false">
+            <span class="err" data-for="name"></span>
+          </label>
+          <label>Age
+            <input name="age" type="number" min="1" max="120" inputmode="numeric" autocomplete="off">
+            <span class="err" data-for="age"></span>
+          </label>
+          <label>Gender
+            <select name="gender">
+              <option value="">Choose…</option>
+            </select>
+            <span class="err" data-for="gender"></span>
+          </label>
+          <label>Photo ID Proof
+            <select name="idType"></select>
+            <span class="err" data-for="idType"></span>
+          </label>
+          <label>Photo ID Number
+            <input name="idNumber" maxlength="14" autocomplete="off" spellcheck="false" inputmode="numeric">
+            <span class="err" data-for="idNumber"></span>
+          </label>
+        </div>
+        <div class="form-buttons">
+          <button type="button" id="cancel-btn">Cancel</button>
+          <button type="submit" class="primary">Save pilgrim</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== General details ===== -->
+    <section class="card">
+      <div class="card-head">
+        <h2>General Details</h2>
+      </div>
+      <p class="hint">Filled once per booking (the "General Details" box on the TTD page).</p>
+      <form id="general-form" novalidate>
+        <div class="grid">
+          <label class="wide">Email
+            <input name="email" type="email" autocomplete="off" spellcheck="false">
+            <span class="err" data-for="email"></span>
+          </label>
+          <label>City
+            <input name="city" maxlength="50" autocomplete="off">
+            <span class="err" data-for="city"></span>
+          </label>
+          <label>State
+            <input name="state" maxlength="50" autocomplete="off">
+            <span class="err" data-for="state"></span>
+          </label>
+          <label>Country
+            <input name="country" maxlength="50" autocomplete="off">
+            <span class="err" data-for="country"></span>
+          </label>
+          <label>Pincode
+            <input name="pincode" maxlength="6" inputmode="numeric" autocomplete="off">
+            <span class="err" data-for="pincode"></span>
+          </label>
+        </div>
+        <div class="form-buttons">
+          <button type="submit" class="primary">Save general details</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="../lib/validation.js"></script>
+  <script src="../lib/storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
