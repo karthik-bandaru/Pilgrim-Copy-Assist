@@ -13,6 +13,9 @@
 //  4. Gender and Photo ID Proof are custom dropdowns (read-only boxes that
 //     open a list when clicked), and Photo Id Number stays locked until an
 //     ID type is picked.
+//  5. Like the real TTD code, it checks event.isTrusted: a change or click
+//     made by a program (not a real person) is ignored, and typed values
+//     are put back. Your own typing, pasting (Cmd+V) and clicking work.
 
 (function () {
   'use strict';
@@ -100,10 +103,12 @@
       wrap.append(holder);
       input.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (!e.isTrusted) return; // TTD: dropdowns open only for a real click
         toggleDropdown(holder, field.dropdown, (choice) => onChange(field.name, choice));
       });
     } else {
-      input.addEventListener('input', () => {
+      input.addEventListener('input', (e) => {
+        if (!e.isTrusted) { render(); return; } // TTD: put the old value back
         const v = nativeValue.get.call(input);
         if (v === input._tracker.get()) return; // React: "nothing changed", ignore
         input._tracker.set(v);
@@ -138,6 +143,7 @@
       opt.textContent = text;
       opt.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (!e.isTrusted) return; // TTD: options react only to a real click
         closeAllDropdowns();
         onPick(text);
       });

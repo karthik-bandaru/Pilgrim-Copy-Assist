@@ -1,5 +1,6 @@
-// Toolbar popup: pick which saved pilgrims go into this booking, see whether
-// the open tab is the TTD site, and (from Phase 4) fill the form.
+// Toolbar popup: pick which saved pilgrims go into this booking (and in
+// which row), see whether the TTD site is open, and capture the form layout.
+// The filling itself is done on the page with the Copy-assist bar.
 //
 // The popup closes as soon as you click outside it, so it never holds
 // anything important itself: ticks are saved to storage immediately.
@@ -113,83 +114,19 @@
       g.textContent = `✓ General details: ${data.general.city}, ${data.general.pincode}`;
     }
 
-    updateFillButton();
+    updateHowTo();
   }
 
-  // The Fill button only works on the TTD site or the practice page, and
-  // only when at least one pilgrim is ticked.
-  function updateFillButton() {
-    const btn = $('#fill-btn');
+  // Short instructions for the page that is open.
+  function updateHowTo() {
     const note = $('#fill-note');
     if (pageType === 'other') {
-      btn.disabled = true;
-      note.textContent = 'Open the TTD pilgrim details page, then click Fill.';
-    } else if (selected.size === 0) {
-      btn.disabled = true;
-      note.textContent = 'Tick at least one pilgrim.';
+      note.textContent = 'Open the TTD Pilgrim Details page. The Copy-assist bar appears at the bottom-right.';
     } else if (pageType === 'practice' && !chrome.extension.isAllowedFileSchemeAccess()) {
-      btn.disabled = true;
-      note.textContent = 'To test on the practice page, turn on "Allow access to file URLs" for this extension in chrome://extensions.';
+      note.textContent = 'To practise on the test page, turn on "Allow access to file URLs" for this extension in chrome://extensions.';
     } else {
-      btn.disabled = false;
-      note.textContent = 'Fills the form only. You check it and press Continue yourself.';
+      note.textContent = 'On the page: press Option+V once, then just ⌘V into each box. Pick dropdowns with the mouse.';
     }
-  }
-
-  // ---------- filling ----------
-
-  async function fillForm() {
-    const btn = $('#fill-btn');
-    btn.disabled = true;
-    btn.textContent = 'Filling…';
-    const payload = {
-      pilgrims: orderedSelection().map(({ name, age, gender, idType, idNumber }) => ({ name, age, gender, idType, idNumber })),
-      general: data.general,
-      learned: await TTDStorage.loadLearned(),
-    };
-    let result;
-    try {
-      // 1. Put the mapping + engine into the page (harmless if already there).
-      await chrome.scripting.executeScript({
-        target: { tabId: activeTabId },
-        files: ['mappings/ttd-form.js', 'content/autofill.js'],
-      });
-      // 2. Run it with the ticked pilgrims.
-      const [run] = await chrome.scripting.executeScript({
-        target: { tabId: activeTabId },
-        func: (p) => window.__ttdAutofill.fill(p),
-        args: [payload],
-      });
-      result = run && run.result ? run.result : { ok: false, message: 'The page did not answer. Reload it and try again.' };
-    } catch (e) {
-      result = { ok: false, message: 'Could not fill this page: ' + e.message };
-    }
-    showResult(result);
-    btn.textContent = '⚡ Fill form';
-    updateFillButton();
-  }
-
-  function showResult(r) {
-    const box = $('#fill-result');
-    box.hidden = false;
-    box.className = 'fill-result' + (r.ok ? '' : ' bad');
-    box.replaceChildren();
-
-    if (r.message) {
-      box.append(el('div', { text: r.message }));
-      return;
-    }
-    const general = r.generalFilled ? ' + general details' : '';
-    box.append(el('div', {
-      text: r.ok
-        ? `✓ Filled ${r.filledRows} pilgrim(s)${general} in ${r.ms} ms.`
-        : `Filled with ${r.problems.length} problem(s):`,
-    }));
-    if (r.problems.length) {
-      box.append(el('ul', {}, r.problems.map((p) => el('li', { text: p }))));
-    }
-    r.notes.forEach((n) => box.append(el('div', { class: 'note', text: '⚠ ' + n })));
-    box.append(el('div', { class: 'remind', text: 'Check every field, then type the CAPTCHA (if any) and press Continue yourself.' }));
   }
 
   // ---------- capture form layout ----------
@@ -200,11 +137,11 @@
     const btn = $('#capture-btn');
     const note = $('#capture-note');
     btn.disabled = true;
-    note.textContent = 'Capturing… (dropdowns will flicker open and closed)';
+    note.textContent = 'Capturing…';
     try {
       await chrome.scripting.executeScript({
         target: { tabId: activeTabId },
-        files: ['mappings/ttd-form.js', 'content/autofill.js', 'content/capture.js'],
+        files: ['mappings/ttd-form.js', 'content/form-finder.js', 'content/capture.js'],
       });
       const [run] = await chrome.scripting.executeScript({
         target: { tabId: activeTabId },
@@ -228,7 +165,6 @@
   }
 
   $('#profiles-btn').addEventListener('click', openProfiles);
-  $('#fill-btn').addEventListener('click', fillForm);
   $('#capture-btn').addEventListener('click', captureLayout);
   $('#add-first-btn').addEventListener('click', openProfiles);
   $('#clear-btn').addEventListener('click', async () => {

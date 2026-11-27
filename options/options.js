@@ -220,11 +220,10 @@
         await TTDStorage.saveCaptures(all.filter((c) => c.id !== cap.id));
         renderCaptures();
       });
-      const dropdowns = Object.keys(cap.dropdowns || {}).length;
       list.append(el('li', {}, [
         el('div', {}, [
           el('div', { class: 'what', text: `${when.toLocaleString()} · ${(cap.headings || [])[0] || cap.title || 'Form'}` }),
-          el('div', { class: 'meta', text: `${cap.page} · ${cap.fieldCount} fields · ${dropdowns} dropdown(s) · ${cap.pilgrimRowsFound} pilgrim row(s)` }),
+          el('div', { class: 'meta', text: `${cap.page} · ${cap.fieldCount} fields · ${cap.pilgrimRowsFound} pilgrim row(s)` }),
         ]),
         el('div', { class: 'actions' }, [dl, del]),
       ]));

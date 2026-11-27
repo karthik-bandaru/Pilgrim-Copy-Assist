@@ -5,8 +5,9 @@
 //
 //   selectors : exact CSS selectors, tried first (taken from the real page)
 //   labels    : visible label text, used as a backup if TTD renames a field
-//   dropdown  : true for TTD's custom dropdowns (click to open, click option)
-//   options   : for dropdowns, other spellings the site might use
+//   dropdown  : true for TTD's custom dropdowns (you click them yourself)
+//   options   : for dropdowns, other spellings the site might use (used
+//               when checking that the right choice was picked)
 //
 // The same layout was seen on the Accommodation booking page. If
 // Angapradakshina or Kalyanotsavam turn out to differ, a separate mapping
@@ -41,7 +42,7 @@ var TTD_FORM_MAP = {
     idNumber: {
       selectors: ['input[name="idProofNumber"]'],
       labels: ['photo id number', 'id number', 'id proof number', 'aadhaar number'],
-      waitUntilEnabled: true, // TTD locks this box until an ID type is chosen
+      // TTD locks this box until an ID type is chosen
     },
   },
 

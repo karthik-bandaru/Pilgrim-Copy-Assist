@@ -107,20 +107,23 @@ section { padding: 12px 14px 14px; }
 }
 .general-status.missing { background: #fff6e8; color: var(--warn); }
 
-.fill { width: 100%; padding: 11px; font-size: 15px; }
-
-.fill-result {
-  margin-top: 10px;
+.howto {
+  border-radius: 12px;
+  background: #f3ecf8;
   padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  background: #f4faf4;
-  color: var(--ok);
+  text-align: center;
 }
-.fill-result.bad { background: #fdf0ef; color: var(--error); }
-.fill-result ul { margin: 6px 0 0; padding-left: 18px; }
-.fill-result .note { color: var(--warn); margin-top: 6px; }
+.howto .keys { font-weight: 600; color: rgb(72, 30, 115); }
+.howto .hint { margin-top: 6px; }
+kbd {
+  font: 600 12px -apple-system, sans-serif;
+  border: 1px solid #d8cde3;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 5px;
+  background: #fff;
+}
+
 .tools {
   border-top: 1px solid #f0e8f5;
   padding: 8px 14px 10px;
@@ -131,5 +134,3 @@ section { padding: 12px 14px 14px; }
 }
 .tools .hint { margin: 0 6px; }
 .tools button:disabled { opacity: 0.45; cursor: default; }
-
-.fill-result .remind { color: var(--ink); margin-top: 6px; font-weight: 600; }

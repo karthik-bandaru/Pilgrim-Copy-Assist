@@ -17,8 +17,9 @@
 
     Like the real site (built with React), it keeps its own private copy of
     every value and only updates that copy when an "input" event happens.
-    So if the autofill puts text into a box the wrong way, Continue will
-    still say the field is empty, just like the real site would.
+    And like the real site, it rejects anything entered by a program
+    (event.isTrusted check): only your own typing, pasting and clicking
+    count. Use it to practise the Copy-assist rhythm: Option+V, then Cmd+V.
   -->
   <div class="practice-banner">
     PRACTICE PAGE — not the real TTD site. Nothing here is submitted anywhere.
