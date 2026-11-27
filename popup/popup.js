@@ -117,6 +117,13 @@
     updateHowTo();
   }
 
+  // The key line at the top of the how-to box, with this computer's key names.
+  function showKeys() {
+    const kbd = (text) => el('kbd', { text });
+    $('#keys-line').replaceChildren(kbd(TTDKeys.next), ' + ', kbd('V'), ' then ',
+      kbd(TTDKeys.paste), ' ', kbd(TTDKeys.paste), ' ', kbd(TTDKeys.paste), '…');
+  }
+
   // Short instructions for the page that is open.
   function updateHowTo() {
     const note = $('#fill-note');
@@ -125,7 +132,7 @@
     } else if (pageType === 'practice' && !chrome.extension.isAllowedFileSchemeAccess()) {
       note.textContent = 'To practise on the test page, turn on "Allow access to file URLs" for this extension in chrome://extensions.';
     } else {
-      note.textContent = 'On the page: press Option+V once, then ⌘V into each box. Type the Age yourself (TTD blocks pasting there). For dropdowns, click and pick the option outlined in green.';
+      note.textContent = `On the page: press ${TTDKeys.nextFull} once, then ${TTDKeys.paste} into each box. Type the Age yourself (TTD blocks pasting there). For dropdowns, click and pick the option outlined in green.`;
     }
   }
 
@@ -176,6 +183,7 @@
   // ---------- start ----------
 
   async function start() {
+    showKeys();
     const statusReady = showPageStatus();
     data = await TTDStorage.load();
     // Forget ticks for pilgrims that have since been deleted.

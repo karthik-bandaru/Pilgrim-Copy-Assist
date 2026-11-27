@@ -2,7 +2,7 @@
 // while YOU do every entry (the TTD site only accepts real typing,
 // pasting and clicking).
 //
-//   Option+V  -> jump to the next empty box, highlight it and copy its
+//   Option+V  -> (Alt+V on Windows/Ubuntu) jump to the next empty box, highlight it and copy its
 //                value to the clipboard
 //   Cmd+V     -> you paste. The bar notices and jumps to the next box
 //                by itself, with the next value already copied.
@@ -17,7 +17,7 @@
 // It never types into the form, never clicks Continue, never touches the
 // CAPTCHA. The bar shows names only; ID numbers are masked.
 //
-// Needs (loaded before this file): lib/storage.js, mappings/ttd-form.js,
+// Needs (loaded before this file): lib/keys.js, lib/storage.js, mappings/ttd-form.js,
 // content/form-finder.js.
 
 (() => {
@@ -248,7 +248,7 @@
       scheduleClipboardClear();
       step.box.focus({ preventScroll: true });
       showRing(step.box);
-      status = { tone: 'go', text: `${step.where} · ${step.label}: “${maskIfId(step)}” copied → press ⌘V` };
+      status = { tone: 'go', text: `${step.where} · ${step.label}: “${maskIfId(step)}” copied → press ${TTDKeys.paste}` };
     }
     render();
     keepOutOfTheWay();
@@ -456,7 +456,7 @@
 
     if (collapsed) {
       root.replaceChildren(style, el('button', {
-        class: 'pill', text: '⚡', title: 'TTD Copy-assist — click to open (Option+V still works)',
+        class: 'pill', text: '⚡', title: 'TTD Copy-assist — click to open (' + TTDKeys.nextFull + ' still works)',
         onclick: () => setCollapsed(false),
       }));
       return;
@@ -474,7 +474,7 @@
     const nowText = status ? status.text : '';
     const now = status
       ? el('div', { class: 'now' + (status.tone === 'ok' ? ' ok' : status.tone === 'bad' ? ' bad' : '') }, [nowText])
-      : el('div', { class: 'now' }, ['Press ', el('kbd', { text: '⌥ Option' }), ' + ', el('kbd', { text: 'V' }), ' to start. Then ', el('kbd', { text: '⌘V' }), ' each box, type the Age, click the green option.']);
+      : el('div', { class: 'now' }, ['Press ', el('kbd', { text: TTDKeys.next }), ' + ', el('kbd', { text: 'V' }), ' to start. Then ', el('kbd', { text: TTDKeys.paste }), ' each box, type the Age, click the green option.']);
 
     const body = teach === 'choose'
       ? el('div', { class: 'row' }, TEACHABLE.map((key) => el('button', { text: teachLabel(key), onclick: () => startTeach(key) })))
@@ -484,7 +484,7 @@
         el('div', { class: 'foot' }, [
           el('span', { class: 'prog', text: progress() }),
           el('button', { text: 'Check all', title: 'Compare every box with your saved details', onclick: checkAll }),
-          el('button', { class: 'go', text: 'Next ⌥V', onclick: next }),
+          el('button', { class: 'go', text: 'Next ' + TTDKeys.nextShort, onclick: next }),
         ]),
       ]);
 
@@ -516,7 +516,7 @@
     const { list } = form.steps(people().list, data.general);
     const empty = list.filter((s) => s.box && !s.box.value.trim() && s.value);
     if (empty.length) {
-      status = { tone: 'bad', text: `${empty.length} box(es) still empty — first: ${empty[0].where} ${empty[0].label}. Press ⌥V to go there.` };
+      status = { tone: 'bad', text: `${empty.length} box(es) still empty — first: ${empty[0].where} ${empty[0].label}. Press ${TTDKeys.nextShort} to go there.` };
       return render();
     }
     finish(list);
@@ -558,7 +558,7 @@
   }
 
   // ---------- keyboard ----------
-  // Option (Alt) + V = next box. We look at e.code (the physical key)
+  // Option + V (Mac) or Alt + V (Windows/Ubuntu) = next box. We look at e.code (the physical key)
   // because on a Mac Option+V types "√".
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && teach) { cancelTeach(); return; }

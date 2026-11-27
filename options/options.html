@@ -95,6 +95,47 @@
         </div>
       </form>
     </section>
+    <!-- ===== Backup / other laptops ===== -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Backup &amp; other laptops</h2>
+      </div>
+      <p class="hint">Your pilgrims are stored inside Chrome on this laptop only. To use them on another laptop (Mac, Windows or Ubuntu), download a backup here, copy the file over, and restore it on the other laptop. The file is locked with a passphrase you choose. Without the passphrase nobody can read it, and it cannot be recovered if you forget it.</p>
+      <div class="backup-grid">
+        <form id="export-form" class="backup-box" novalidate>
+          <h3>1. Save a backup</h3>
+          <label>Choose a passphrase <small>(at least 8 characters)</small>
+            <input name="pass1" type="password" autocomplete="new-password">
+          </label>
+          <label>Type it again
+            <input name="pass2" type="password" autocomplete="new-password">
+          </label>
+          <span class="err" data-for="export"></span>
+          <div class="form-buttons"><button type="submit" class="primary">Download backup file</button></div>
+        </form>
+
+        <form id="import-form" class="backup-box" novalidate>
+          <h3>2. Restore on this laptop</h3>
+          <label>Backup file <small>(.ttdbackup)</small>
+            <input name="file" type="file" accept=".ttdbackup,application/json">
+          </label>
+          <label>Passphrase
+            <input name="pass" type="password" autocomplete="off">
+          </label>
+          <span class="err" data-for="import"></span>
+          <div class="form-buttons"><button type="submit" class="primary">Open backup</button></div>
+          <div id="import-preview" class="import-preview" hidden>
+            <p id="import-summary"></p>
+            <div class="form-buttons">
+              <button type="button" id="import-cancel">Cancel</button>
+              <button type="button" id="import-add">Add to my list</button>
+              <button type="button" id="import-replace" class="danger">Replace my list</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <!-- ===== Captured forms ===== -->
     <section class="card">
       <div class="card-head">
@@ -121,6 +162,7 @@
 
   <script src="../lib/validation.js"></script>
   <script src="../lib/storage.js"></script>
+  <script src="../lib/backup.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

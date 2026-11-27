@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TTD Smart Booking Autofill",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Saved pilgrim profiles plus copy-assist for TTD booking forms: you paste and pick, it finds the next box and copies the value.",
   "permissions": ["storage", "activeTab", "scripting", "clipboardWrite"],
   "host_permissions": ["https://ttdevasthanams.ap.gov.in/*"],
@@ -17,6 +17,7 @@
         "file:///*/test/practice-form.html"
       ],
       "js": [
+        "lib/keys.js",
         "lib/storage.js",
         "mappings/ttd-form.js",
         "content/form-finder.js",

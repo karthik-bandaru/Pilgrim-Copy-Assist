@@ -142,6 +142,17 @@ input:focus, select:focus { outline: 2px solid rgba(102, 51, 153, 0.35); border-
 
 .form-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 
+/* ---- backup ---- */
+.backup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.backup-box {
+  display: flex; flex-direction: column; gap: 12px;
+  border: 1px solid #eee4f3; border-radius: 14px; padding: 16px;
+}
+.backup-box h3 { margin: 0; }
+.backup-box .form-buttons { margin-top: 4px; flex-wrap: wrap; }
+.import-preview { border-top: 1px solid #eee4f3; padding-top: 12px; }
+.import-preview p { margin: 0; font-size: 14px; }
+
 /* ---- toast ---- */
 .toast {
   position: fixed;

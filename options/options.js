@@ -268,6 +268,106 @@
 
   // ---------- start ----------
 
+  // ---------- backup / other laptops ----------
+  // The file is always passphrase-locked (see lib/backup.js).
+
+  const exportForm = $('#export-form');
+  const importForm = $('#import-form');
+  let pending = null; // an opened backup, waiting for "Add" or "Replace"
+
+  function setBackupError(form, key, message) {
+    form.querySelector(`.err[data-for="${key}"]`).textContent = message || '';
+  }
+
+  exportForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { pass1, pass2 } = exportForm.elements;
+    setBackupError(exportForm, 'export', '');
+    if (!data.profiles.length) return setBackupError(exportForm, 'export', 'There are no pilgrims to back up yet.');
+    if (pass1.value.length < TTDBackup.MIN_PASSPHRASE) return setBackupError(exportForm, 'export', `The passphrase must be at least ${TTDBackup.MIN_PASSPHRASE} characters.`);
+    if (pass1.value !== pass2.value) return setBackupError(exportForm, 'export', 'The two passphrases are not the same.');
+    try {
+      const file = await TTDBackup.lock({ data, learned: await TTDStorage.loadLearned() }, pass1.value);
+      const day = new Date().toISOString().slice(0, 10);
+      download(`ttd-pilgrims-${day}.ttdbackup`, file);
+      exportForm.reset();
+      toast(`Backup downloaded (${data.profiles.length} pilgrims). Keep the passphrase safe.`);
+    } catch (err) {
+      setBackupError(exportForm, 'export', err.message);
+    }
+  });
+
+  function closePreview() {
+    pending = null;
+    $('#import-preview').hidden = true;
+  }
+
+  importForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    closePreview();
+    setBackupError(importForm, 'import', '');
+    const file = importForm.elements.file.files[0];
+    if (!file) return setBackupError(importForm, 'import', 'Choose the backup file first.');
+    if (file.size > 1024 * 1024) return setBackupError(importForm, 'import', 'This file is too big to be a backup from this extension.');
+    try {
+      const opened = await TTDBackup.unlock(await file.text(), importForm.elements.pass.value);
+      const profiles = Array.isArray(opened.data.profiles) ? opened.data.profiles : [];
+      if (!profiles.length) throw new Error('This backup has no pilgrims in it.');
+      pending = opened;
+      const names = profiles.map((p) => String(p.name || '?')).join(', ');
+      $('#import-summary').textContent = `Backup opened: ${profiles.length} pilgrim(s): ${names}. `
+        + `This laptop has ${data.profiles.length}. "Add" keeps yours and adds the new ones (same ID number = skipped). "Replace" deletes yours and uses the backup.`;
+      $('#import-preview').hidden = false;
+    } catch (err) {
+      setBackupError(importForm, 'import', err.message);
+    }
+  });
+
+  const sameId = (a, b) => a.idType === b.idType && String(a.idNumber).trim() && String(a.idNumber).trim() === String(b.idNumber).trim();
+
+  async function applyBackup(mode) {
+    if (!pending) return;
+    const incoming = pending.data;
+    const backupProfiles = (incoming.profiles || []).filter((p) => p && typeof p === 'object');
+    let added = 0;
+    let skipped = 0;
+    if (mode === 'replace') {
+      if (!confirm(`Delete the ${data.profiles.length} pilgrim(s) on this laptop and use the ${backupProfiles.length} from the backup?`)) return;
+      data = { ...data, profiles: backupProfiles.slice(0, TTDStorage.MAX_PROFILES), general: { ...data.general, ...(incoming.general || {}) } };
+      added = data.profiles.length;
+      await TTDStorage.saveLearned({ ...(await TTDStorage.loadLearned()), ...pending.learned });
+    } else {
+      const ids = new Set(data.profiles.map((p) => p.id));
+      for (const p of backupProfiles) {
+        if (data.profiles.some((mine) => sameId(mine, p))) { skipped++; continue; }
+        if (data.profiles.length >= TTDStorage.MAX_PROFILES) { skipped++; continue; }
+        const copy = { ...p };
+        if (!copy.id || ids.has(copy.id)) copy.id = TTDStorage.newId();
+        ids.add(copy.id);
+        data.profiles.push(copy);
+        added++;
+      }
+      // general details: only fill the ones that are empty here
+      const general = { ...data.general };
+      Object.entries(incoming.general || {}).forEach(([k, v]) => {
+        if (k in general && !String(general[k] || '').trim() && v) general[k] = String(v);
+      });
+      data.general = general;
+      await TTDStorage.saveLearned({ ...pending.learned, ...(await TTDStorage.loadLearned()) });
+    }
+    await TTDStorage.save(data);
+    data = await TTDStorage.load();
+    closePreview();
+    importForm.reset();
+    render();
+    renderLearned();
+    toast(`Restored: ${added} pilgrim(s) added${skipped ? `, ${skipped} skipped` : ''}.`);
+  }
+
+  $('#import-add').addEventListener('click', () => applyBackup('add'));
+  $('#import-replace').addEventListener('click', () => applyBackup('replace'));
+  $('#import-cancel').addEventListener('click', closePreview);
+
   function fillDropdowns() {
     const gender = pilgrimForm.elements.gender;
     TTDRules.GENDERS.forEach((g) => gender.append(el('option', { value: g, text: g })));
