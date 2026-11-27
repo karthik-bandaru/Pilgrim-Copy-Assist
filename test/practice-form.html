@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Form – TTD Smart Booking Autofill (NOT the real TTD site)</title>
+  <link rel="stylesheet" href="practice-form.css">
+</head>
+<body>
+  <!--
+    PRACTICE PAGE — for testing the extension only. It is NOT the TTD website
+    and it never sends anything anywhere.
+
+    It copies the structure of the real "Pilgrim Details" page
+    (field names fname, age, gender, photoIdType, idProofNumber, emailId,
+    city, state, country, pincode; row numbers in id="0", id="1", ...).
+
+    Like the real site (built with React), it keeps its own private copy of
+    every value and only updates that copy when an "input" event happens.
+    So if the autofill puts text into a box the wrong way, Continue will
+    still say the field is empty, just like the real site would.
+  -->
+  <div class="practice-banner">
+    PRACTICE PAGE — not the real TTD site. Nothing here is submitted anywhere.
+  </div>
+
+  <main class="content-container">
+    <h2 class="page-title">Practice Booking</h2>
+
+    <div class="card">
+      <h6 class="heading">Booking Details</h6>
+      <label class="pilgrim-count">
+        No. of Pilgrims
+        <select id="pilgrim-count">
+          <option>1</option>
+          <option selected>2</option>
+          <option>3</option>
+          <option>4</option>
+          <option>5</option>
+          <option>6</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="heading"><span>Pilgrim Details</span></div>
+      <div id="pilgrim-rows" class="pilgrim-rows"></div>
+    </div>
+
+    <div class="card">
+      <h6 class="heading">General Details</h6>
+      <div id="general-fields" class="general-grid"></div>
+    </div>
+
+    <div class="buttons">
+      <button class="back-btn" id="reset-btn" type="button">Reset</button>
+      <button class="primary-btn" id="continue-btn" type="button">Continue</button>
+    </div>
+
+    <div id="result" class="result" hidden></div>
+  </main>
+
+  <script src="practice-form.js"></script>
+</body>
+</html>

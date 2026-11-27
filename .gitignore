@@ -1,0 +1,16 @@
+# Real TTD page captures. They can contain your name and login details,
+# so they must never be uploaded to GitHub.
+form-samples/
+
+# Profile backup files exported from the extension (contain pilgrim data)
+*.ttdbackup
+*.ttdbackup.json
+
+# Packaged builds
+*.zip
+*.crx
+*.pem
+
+# macOS / editor clutter
+.DS_Store
+.vscode/

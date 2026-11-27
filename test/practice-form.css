@@ -1,0 +1,137 @@
+/* Styling loosely matches the real TTD pilgrim page so it feels familiar. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Open Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #faeef2;
+  color: rgb(35, 52, 67);
+}
+
+.practice-banner {
+  background: #b3261e;
+  color: #fff;
+  text-align: center;
+  padding: 8px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.content-container { max-width: 1200px; margin: 0 auto; padding: 0 24px 48px; }
+
+.page-title { font-size: 24px; margin: 1em 0 0; }
+
+.card {
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: rgba(0, 0, 0, 0.16) 0 4px 16px;
+  padding: 24px 24px 48px;
+  margin: 24px 0;
+}
+
+.heading { font-size: 16px; font-weight: 700; margin: 0 0 24px; }
+
+.pilgrim-count select { margin-left: 8px; font-size: 16px; padding: 4px 8px; }
+
+.pilgrim-rows { display: flex; flex-direction: column; gap: 36px; }
+
+.pilgrim-row {
+  display: grid;
+  grid-template-columns: 3fr 1.5fr 1.5fr 2fr 2fr;
+  gap: 2em;
+}
+
+.general-grid {
+  display: grid;
+  gap: 40px 20px;
+  grid-template-columns: repeat(auto-fill, 357px);
+}
+
+/* ---- floating-label input, like the real site ---- */
+.field { position: relative; }
+
+.floating-input {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 600;
+  color: rgb(35, 52, 67);
+  font-family: inherit;
+  display: block;
+  border: none;
+  border-bottom: 2px solid rgba(35, 52, 67, 0.65);
+  padding: 20px 0 9px;
+  background: transparent;
+  outline: none;
+  position: relative;
+  z-index: 2;
+}
+
+.floating-input[readonly] { cursor: pointer; }
+.floating-input:disabled { border-bottom-color: rgba(35, 52, 67, 0.2); }
+.field.has-error .floating-input { border-bottom-color: rgb(226, 78, 90); }
+
+.label-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: absolute;
+  width: 100%;
+  top: 19px;
+  z-index: 0;
+  transition: top 0.2s;
+}
+
+.field.has-value .label-wrap,
+.field.focused .label-wrap { top: 0; }
+
+.label-wrap label { font-size: 14px; color: rgba(35, 52, 67, 0.65); }
+.label-wrap sup { color: rgb(226, 78, 90); font-size: 14px; }
+
+.error-text {
+  font-size: 14px;
+  color: rgb(102, 0, 20);
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+/* ---- dropdown list ---- */
+.dropdown-holder { position: absolute; left: 0; right: 0; z-index: 999; }
+
+.dropdown-list {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: rgba(0, 0, 0, 0.16) 0 4px 16px;
+  padding: 8px 0;
+}
+
+.dropdown-option { padding: 10px 16px; font-size: 16px; cursor: pointer; }
+.dropdown-option:hover { background: #f3ecf8; }
+
+/* ---- buttons & result ---- */
+.buttons { display: flex; justify-content: flex-end; gap: 16px; margin-top: 30px; }
+
+.back-btn, .primary-btn {
+  border-radius: 999px;
+  padding: 12px 40px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.back-btn { background: #fff; color: rgb(102, 51, 153); border: 1px solid #ddd; }
+.primary-btn { background: rgb(102, 51, 153); color: #fff; border: none; }
+
+.result {
+  margin-top: 24px;
+  padding: 16px 24px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: rgba(0, 0, 0, 0.16) 0 4px 16px;
+  white-space: pre-wrap;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+}
+
+.result.ok { border-left: 6px solid #2e7d32; }
+.result.bad { border-left: 6px solid #b3261e; }
