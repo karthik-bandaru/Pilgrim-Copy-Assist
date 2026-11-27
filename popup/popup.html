@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TTD Smart Booking Autofill</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <img src="../icons/icon48.png" alt="" width="28" height="28">
+    <h1>TTD Autofill</h1>
+    <button id="profiles-btn" type="button" class="link">Manage profiles</button>
+  </header>
+
+  <div id="page-status" class="page-status">
+    <span class="dot"></span><span id="page-status-text">Checking page…</span>
+  </div>
+
+  <!-- shown when no pilgrims are saved yet -->
+  <section id="no-profiles" class="empty" hidden>
+    <p>No pilgrims saved yet.</p>
+    <button id="add-first-btn" type="button" class="primary">Add your first pilgrim</button>
+  </section>
+
+  <section id="pilgrims-section" hidden>
+    <div class="section-head">
+      <h2>Pilgrims for this booking</h2>
+      <button id="clear-btn" type="button" class="link small">Clear</button>
+    </div>
+    <ul id="pilgrim-list" class="pilgrim-list"></ul>
+    <p id="selection-hint" class="hint"></p>
+
+    <div id="general-status" class="general-status"></div>
+
+    <button id="fill-btn" type="button" class="primary fill" disabled>⚡ Fill form</button>
+    <p id="fill-note" class="hint center"></p>
+  </section>
+
+  <script src="../lib/validation.js"></script>
+  <script src="../lib/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

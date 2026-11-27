@@ -1,0 +1,110 @@
+* { box-sizing: border-box; }
+
+:root {
+  --purple: rgb(102, 51, 153);
+  --ink: rgb(35, 52, 67);
+  --muted: rgba(35, 52, 67, 0.65);
+  --error: rgb(179, 38, 30);
+  --ok: #2e7d32;
+  --warn: #b26a00;
+}
+
+body {
+  margin: 0;
+  width: 340px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #faeef2;
+}
+h1 { font-size: 16px; margin: 0; flex: 1; }
+h2 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid #d8cde3;
+  background: #fff;
+  color: var(--purple);
+  padding: 7px 14px;
+  cursor: pointer;
+}
+button.primary { background: var(--purple); border-color: var(--purple); color: #fff; }
+button.primary:disabled { background: #cbbbdb; border-color: #cbbbdb; cursor: default; }
+button.link { border: none; background: none; padding: 4px 6px; text-decoration: underline; font-size: 13px; }
+button.link.small { font-size: 12px; }
+
+/* ---- which page is open ---- */
+.page-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid #f0e8f5;
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #bbb; flex: none; }
+.page-status.ttd .dot { background: var(--ok); }
+.page-status.practice .dot { background: var(--warn); }
+.page-status.other .dot { background: #bbb; }
+
+section { padding: 12px 14px 14px; }
+.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+
+.empty { text-align: center; }
+.empty p { color: var(--muted); }
+
+/* ---- pilgrim checklist ---- */
+.pilgrim-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+
+.pilgrim-list label {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #eee4f3;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.pilgrim-list label:hover { background: #fbf8fe; }
+.pilgrim-list input { margin: 0; accent-color: var(--purple); width: 16px; height: 16px; }
+.pilgrim-list input:checked + .who .name { color: var(--purple); }
+.who .name { font-weight: 700; }
+.who .meta { color: var(--muted); font-size: 12px; margin-top: 1px; }
+
+.row-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--purple);
+  background: #f3ecf8;
+  border-radius: 999px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+.row-tag:empty { display: none; }
+
+.hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+.hint.center { text-align: center; }
+.hint:empty { display: none; }
+
+.general-status {
+  margin: 12px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: #f4faf4;
+  color: var(--ok);
+}
+.general-status.missing { background: #fff6e8; color: var(--warn); }
+
+.fill { width: 100%; padding: 11px; font-size: 15px; }
