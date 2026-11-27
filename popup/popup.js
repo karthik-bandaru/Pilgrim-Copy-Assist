@@ -128,7 +128,7 @@
   function updateHowTo() {
     const note = $('#fill-note');
     if (pageType === 'other') {
-      note.textContent = 'Open the TTD Pilgrim Details page. The Copy-assist bar appears at the bottom-right.';
+      note.textContent = 'Open the TTD Pilgrim Details page. The Pilgrim Copy-Assist bar appears at the bottom-right.';
     } else if (pageType === 'practice' && !chrome.extension.isAllowedFileSchemeAccess()) {
       note.textContent = 'To practise on the test page, turn on "Allow access to file URLs" for this extension in chrome://extensions.';
     } else {

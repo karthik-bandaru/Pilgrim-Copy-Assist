@@ -96,7 +96,7 @@
   function showRing(box) {
     if (!ring) {
       ring = document.createElement('div');
-      ring.id = 'ttd-autofill-ring';
+      ring.id = 'pilgrim-copy-assist-ring';
       document.documentElement.append(ring);
     }
     ring.style.cssText = 'all:initial;position:fixed;pointer-events:none;z-index:2147483646;'
@@ -149,7 +149,7 @@
   function showOptionRing(el) {
     if (!optRing) {
       optRing = document.createElement('div');
-      optRing.id = 'ttd-autofill-option-ring';
+      optRing.id = 'pilgrim-copy-assist-option-ring';
       document.documentElement.append(optRing);
     }
     const r = el.getBoundingClientRect();
@@ -437,7 +437,7 @@
   function ensureHost() {
     if (host && host.isConnected) return;
     host = document.createElement('div');
-    host.id = 'ttd-autofill-bar';
+    host.id = 'pilgrim-copy-assist-bar';
     host.style.cssText = 'position:fixed;bottom:16px;z-index:2147483647;';
     root = host.attachShadow({ mode: 'closed' });
     document.documentElement.append(host);
@@ -456,7 +456,7 @@
 
     if (collapsed) {
       root.replaceChildren(style, el('button', {
-        class: 'pill', text: '⚡', title: 'TTD Copy-assist — click to open (' + TTDKeys.nextFull + ' still works)',
+        class: 'pill', text: '⚡', title: 'Pilgrim Copy-Assist — click to open (' + TTDKeys.nextFull + ' still works)',
         onclick: () => setCollapsed(false),
       }));
       return;
@@ -490,7 +490,7 @@
 
     root.replaceChildren(style, el('div', { class: 'bar' }, [
       el('div', { class: 'head' }, [
-        el('span', { class: 'title', text: '⚡ TTD Copy-assist' }),
+        el('span', { class: 'title', text: '⚡ Pilgrim Copy-Assist' }),
         el('button', {
           class: 'mini teach', text: teach ? 'Cancel' : 'Teach',
           title: 'Teach a box the extension does not recognise',

@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "TTD Smart Booking Autofill",
+  "name": "Pilgrim Copy-Assist for TTD",
   "version": "0.3.0",
   "description": "Saved pilgrim profiles plus copy-assist for TTD booking forms: you paste and pick, it finds the next box and copies the value.",
   "permissions": ["storage", "activeTab", "scripting", "clipboardWrite"],
@@ -31,7 +31,7 @@
     "open_in_tab": true
   },
   "action": {
-    "default_title": "TTD Smart Booking Autofill",
+    "default_title": "Pilgrim Copy-Assist",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
