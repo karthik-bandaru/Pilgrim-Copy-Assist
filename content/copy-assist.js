@@ -6,8 +6,11 @@
 //                value to the clipboard
 //   Cmd+V     -> you paste. The bar notices and jumps to the next box
 //                by itself, with the next value already copied.
+//   Age       -> TTD blocks pasting here, so the bar says "type 45";
+//                you type it and it moves on by itself.
 //   Dropdowns -> the bar highlights the box and says what to choose;
-//                you click it and pick. It then moves on by itself.
+//                you click it, the right option lights up green, you
+//                pick it. It then moves on by itself.
 //   At the end it checks every box against your saved details and clears
 //   the clipboard (so no Aadhaar number is left in it).
 //
@@ -40,6 +43,7 @@
   let host = null;            // our bar on the page
   let root = null;            // its sealed (shadow) inside
   let ring = null;            // highlight around the current box
+  let optRing = null;         // green highlight around the option to pick
 
   // ---------- data ----------
 
@@ -117,6 +121,45 @@
 
   function hideRing() {
     if (ring) { ring.dataset.on = ''; ring.style.display = 'none'; }
+    hideOptionRing();
+  }
+
+  // ---------- green highlight on the right dropdown option ----------
+  // When you open a dropdown, find the option you should pick (e.g. "Male")
+  // close to the box and outline it, so your eye goes straight to it.
+  // It only draws an outline: you still click the option yourself.
+
+  function findOption(step) {
+    const wanted = step.accepted.map(form.util.norm);
+    const from = step.box.getBoundingClientRect();
+    let best = null;
+    let bestDist = 600; // pixels: ignore matching text far from the box
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      if (!wanted.includes(form.util.norm(t.nodeValue))) continue;
+      const el = t.parentElement;
+      if (!el || host?.contains(el) || !form.util.isVisible(el)) continue;
+      const r = el.getBoundingClientRect();
+      const dist = Math.hypot(r.left - from.left, r.top - from.bottom);
+      if (dist < bestDist) { best = el; bestDist = dist; }
+    }
+    return best;
+  }
+
+  function showOptionRing(el) {
+    if (!optRing) {
+      optRing = document.createElement('div');
+      optRing.id = 'ttd-autofill-option-ring';
+      document.documentElement.append(optRing);
+    }
+    const r = el.getBoundingClientRect();
+    optRing.style.cssText = 'all:initial;position:fixed;pointer-events:none;z-index:2147483646;'
+      + 'border:3px solid #2e7d32;border-radius:6px;background:rgba(46,125,50,0.12);'
+      + `left:${r.left - 4}px;top:${r.top - 3}px;width:${r.width + 2}px;height:${r.height}px;`;
+  }
+
+  function hideOptionRing() {
+    if (optRing) optRing.style.display = 'none';
   }
 
   // ---------- keep the bar out of the way ----------
@@ -187,8 +230,13 @@
       // We can't open TTD's dropdowns for you; you click them.
       step.box.focus({ preventScroll: true });
       showRing(step.box);
-      status = { tone: 'go', text: `${step.where} · ${step.label}: click the box, choose “${step.value}”` };
+      status = { tone: 'go', text: `${step.where} · ${step.label}: click the box, pick the green “${step.value}”` };
       watchDropdown(step);
+    } else if (step.typeIt) {
+      // The site blocks pasting here (TTD's Age box), so you type it.
+      step.box.focus({ preventScroll: true });
+      showRing(step.box);
+      status = { tone: 'go', text: `${step.where} · ${step.label}: type ${step.value}` };
     } else if (step.box.disabled) {
       // ID number stays locked until the ID type is chosen.
       const before = list[list.indexOf(step) - 1];
@@ -211,11 +259,15 @@
   function watchDropdown(step) {
     clearInterval(watchTimer);
     watchTimer = setInterval(() => {
-      if (!step.box || !step.box.isConnected) { clearInterval(watchTimer); return; }
+      if (!step.box || !step.box.isConnected) { clearInterval(watchTimer); hideOptionRing(); return; }
       if (step.box.value.trim()) {
         clearInterval(watchTimer);
+        hideOptionRing();
         setTimeout(next, 60);
+        return;
       }
+      const option = step.dropdown && findOption(step);
+      if (option) showOptionRing(option); else hideOptionRing();
     }, 100);
   }
 
@@ -422,7 +474,7 @@
     const nowText = status ? status.text : '';
     const now = status
       ? el('div', { class: 'now' + (status.tone === 'ok' ? ' ok' : status.tone === 'bad' ? ' bad' : '') }, [nowText])
-      : el('div', { class: 'now' }, ['Press ', el('kbd', { text: '⌥ Option' }), ' + ', el('kbd', { text: 'V' }), ' to start. Then just ', el('kbd', { text: '⌘V' }), ' each box.']);
+      : el('div', { class: 'now' }, ['Press ', el('kbd', { text: '⌥ Option' }), ' + ', el('kbd', { text: 'V' }), ' to start. Then ', el('kbd', { text: '⌘V' }), ' each box, type the Age, click the green option.']);
 
     const body = teach === 'choose'
       ? el('div', { class: 'row' }, TEACHABLE.map((key) => el('button', { text: teachLabel(key), onclick: () => startTeach(key) })))

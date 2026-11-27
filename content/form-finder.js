@@ -94,7 +94,7 @@
   // ---------- the list of steps ----------
   // For the given pilgrims (row 1, row 2, ...) and general details, list
   // every box to fill, in the order a person would fill them.
-  // Each step: { where, key, label, value, dropdown, accepted, box }
+  // Each step: { where, key, label, value, dropdown, typeIt, accepted, box }
   function steps(pilgrims, general) {
     const map = currentMap();
     const rows = findRows(map);
@@ -111,6 +111,7 @@
           label: LABELS[key],
           value,
           dropdown: Boolean(spec.dropdown),
+          typeIt: Boolean(spec.typeIt),
           accepted: (spec.options && spec.options[value]) || [value],
           box: findAll(rows[i], spec)[0] || null,
         });

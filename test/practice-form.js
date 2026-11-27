@@ -25,7 +25,7 @@
 
   const PILGRIM_FIELDS = [
     { name: 'fname', label: 'Name', type: 'text', maxlength: 80 },
-    { name: 'age', label: 'Age', type: 'number', maxlength: 3 },
+    { name: 'age', label: 'Age', type: 'number', maxlength: 3, digitsOnly: true },
     { name: 'gender', label: 'Gender', dropdown: GENDERS },
     { name: 'photoIdType', label: 'Photo ID Proof', dropdown: ID_TYPES },
     { name: 'idProofNumber', label: 'Photo Id Number', type: 'text', maxlength: 12 },
@@ -69,6 +69,21 @@
     };
   }
 
+  // Same rule as TTD's Age box (copied from how the real page behaves).
+  function digitsOnlyKeys(e) {
+    if (['Unidentified', 'Alt', 'Dead', '.', '-', '+', 'e'].includes(e.key) || e.keyCode === 229) {
+      e.preventDefault();
+      return;
+    }
+    const k = e.keyCode || e.which;
+    const allowed = [8, 9, 13, 27, 46, 110, 190].includes(k)
+      || (k === 65 && (e.ctrlKey || e.metaKey))   // Cmd+A
+      || (k >= 35 && k <= 40)                       // Home/End/arrows
+      || (k >= 48 && k <= 57 && !(e.shiftKey || e.altKey))
+      || (k >= 96 && k <= 105);
+    if (!allowed) e.preventDefault(); // this is what blocks Cmd+V
+  }
+
   // ---- building the boxes ----
   function buildField(field, rowId, onChange) {
     const wrap = document.createElement('div');
@@ -82,6 +97,7 @@
     input.id = String(rowId); // the real site repeats id="0", id="1" per row
     input.name = field.name;
     if (field.maxlength) input.maxLength = field.maxlength;
+    if (field.digitsOnly) input.addEventListener('keydown', digitsOnlyKeys);
 
     if (field.dropdown) {
       input.readOnly = true;

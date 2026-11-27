@@ -125,7 +125,7 @@
     } else if (pageType === 'practice' && !chrome.extension.isAllowedFileSchemeAccess()) {
       note.textContent = 'To practise on the test page, turn on "Allow access to file URLs" for this extension in chrome://extensions.';
     } else {
-      note.textContent = 'On the page: press Option+V once, then just ⌘V into each box. Pick dropdowns with the mouse.';
+      note.textContent = 'On the page: press Option+V once, then ⌘V into each box. Type the Age yourself (TTD blocks pasting there). For dropdowns, click and pick the option outlined in green.';
     }
   }
 

@@ -8,6 +8,9 @@
 //   dropdown  : true for TTD's custom dropdowns (you click them yourself)
 //   options   : for dropdowns, other spellings the site might use (used
 //               when checking that the right choice was picked)
+//   typeIt    : true when the site blocks pasting into this box, so you
+//               type it yourself (TTD's Age box only lets digits through
+//               and blocks Cmd+V)
 //
 // The same layout was seen on the Accommodation booking page. If
 // Angapradakshina or Kalyanotsavam turn out to differ, a separate mapping
@@ -22,6 +25,7 @@ var TTD_FORM_MAP = {
       labels: ['name', 'pilgrim name', 'full name'],
     },
     age: {
+      typeIt: true,
       selectors: ['input[name="age"]'],
       labels: ['age'],
     },
