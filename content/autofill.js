@@ -16,6 +16,28 @@
   'use strict';
   if (window.__ttdAutofill) return;
 
+  // ---------- taught fields (teach mode) ----------
+  // Selectors the user taught are tried BEFORE the built-in ones.
+  let learned = {};
+
+  function setLearned(value) {
+    learned = value && typeof value === 'object' ? value : {};
+  }
+
+  // The mapping with taught selectors put first.
+  function currentMap() {
+    const base = TTD_FORM_MAP;
+    const merge = (group) => {
+      const out = {};
+      Object.entries(base[group]).forEach(([key, spec]) => {
+        const extra = (learned[`${group}.${key}`] || {}).selectors || [];
+        out[key] = { ...spec, selectors: [...extra, ...(spec.selectors || [])] };
+      });
+      return out;
+    };
+    return { ...base, pilgrim: merge('pilgrim'), general: merge('general') };
+  }
+
   // ---------- small helpers ----------
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -176,12 +198,12 @@
 
   // Is a pilgrim details form on the page right now?
   function hasForm() {
-    return findRows(TTD_FORM_MAP).length > 0;
+    return findRows(currentMap()).length > 0;
   }
 
   // Index of the first row whose Name box is still empty, or -1.
   function firstEmptyRow() {
-    const map = TTD_FORM_MAP;
+    const map = currentMap();
     return findRows(map).findIndex((row) => {
       const box = findAll(row, map.pilgrim.name)[0];
       return box && !box.value.trim();
@@ -196,7 +218,8 @@
   //   single: false,              true = one person from the on-page buttons (no row-count notes)
   // }
   async function fill(payload) {
-    const map = TTD_FORM_MAP;
+    if (payload.learned) setLearned(payload.learned);
+    const map = currentMap();
     const started = performance.now();
     const problems = [];
     const typed = []; // [box, value] pairs to double-check at the end
@@ -267,5 +290,9 @@
     };
   }
 
-  window.__ttdAutofill = { fill, hasForm, firstEmptyRow };
+  window.__ttdAutofill = {
+    fill, hasForm, firstEmptyRow, setLearned, LABELS,
+    // shared with content/capture.js and the teach mode
+    util: { labelOf, isVisible, realClick, waitFor, sleep, norm },
+  };
 })();

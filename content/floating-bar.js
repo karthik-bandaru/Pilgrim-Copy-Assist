@@ -11,6 +11,8 @@
 //   Fill all ticked  -> same as the popup's Fill button
 //   Option + 1..9    -> fill Person 1..9
 //   Option + A       -> fill all ticked
+//   Teach            -> if a box isn't recognised: pick the detail, then
+//                       click that box on the page; it's remembered
 //
 // It only fills. It never clicks Continue, never touches the CAPTCHA.
 // It shows names only — never ID numbers.
@@ -31,6 +33,8 @@
   let collapsed = false;
   let busy = false;
   let lastStatus = null;      // { ok, text }
+  let learned = {};           // fields taught by the user
+  let teach = null;           // null | 'choose' | { key, label }
 
   let host = null;            // the element we add to the page
   let root = null;            // its sealed (shadow) inside
@@ -43,6 +47,8 @@
     selected = new Set((await TTDStorage.loadSelection()).filter((id) => ids.has(id)));
     const saved = await chrome.storage.local.get(COLLAPSED_KEY);
     collapsed = Boolean(saved[COLLAPSED_KEY]);
+    learned = await TTDStorage.loadLearned();
+    engine.setLearned(learned);
   }
 
   const ticked = () => data.profiles.filter((p) => selected.has(p.id));
@@ -107,6 +113,70 @@
     });
   }
 
+  // ---------- teach mode ----------
+  // 1. Click "Teach", pick a detail (e.g. Age).
+  // 2. Click that box on the page (row 1 for pilgrim details).
+  // 3. We remember a stable way to find it: its name="", label="",
+  //    placeholder or aria-label. Nothing typed in it is stored.
+
+  const TEACHABLE = [
+    ...['name', 'age', 'gender', 'idType', 'idNumber'].map((k) => `pilgrim.${k}`),
+    ...['email', 'city', 'state', 'country', 'pincode'].map((k) => `general.${k}`),
+  ];
+  const teachLabel = (key) => engine.LABELS[key.split('.')[1]];
+
+  function selectorFor(box) {
+    const tag = box.tagName.toLowerCase();
+    const q = (v) => '"' + String(v).replace(/["\\]/g, '\\$&') + '"';
+    for (const attr of ['name', 'label', 'placeholder', 'aria-label']) {
+      const v = box.getAttribute(attr);
+      if (v) return `${tag}[${attr}=${q(v)}]`;
+    }
+    return null;
+  }
+
+  function onTeachClick(e) {
+    if (!teach || teach === 'choose') return;
+    if (e.composedPath().includes(host)) return; // clicks on our own bar
+    e.preventDefault();
+    e.stopPropagation();
+    const target = e.target;
+    const box = target.closest('input, textarea, select')
+      || (target.parentElement && target.parentElement.querySelector('input, textarea, select'));
+    const { key, label } = teach;
+    teach = null;
+    window.removeEventListener('click', onTeachClick, true);
+    if (!box) {
+      lastStatus = { ok: false, text: `That wasn't a text box. Click Teach and try again.` };
+    } else {
+      const selector = selectorFor(box);
+      if (!selector) {
+        lastStatus = { ok: false, text: `Couldn't find a reliable way to recognise that box. Please use 📋 Capture form layout and send it instead.` };
+      } else {
+        learned = { ...learned, [key]: { selectors: [selector], taughtAt: new Date().toISOString(), page: location.pathname } };
+        engine.setLearned(learned);
+        TTDStorage.saveLearned(learned);
+        lastStatus = { ok: true, text: `✓ Learned: ${label} = ${selector}` };
+      }
+    }
+    render();
+  }
+
+  function startTeach(key) {
+    teach = { key, label: teachLabel(key) };
+    lastStatus = { ok: true, text: `Now click the ${teach.label} box on the page${key.startsWith('pilgrim') ? ' (in row 1)' : ''}. Press Esc to cancel.` };
+    // Wait a moment so the click on this button itself doesn't count.
+    setTimeout(() => window.addEventListener('click', onTeachClick, true), 0);
+    render();
+  }
+
+  function cancelTeach() {
+    teach = null;
+    window.removeEventListener('click', onTeachClick, true);
+    lastStatus = null;
+    render();
+  }
+
   // ---------- drawing the bar ----------
 
   const STYLE = `
@@ -144,6 +214,7 @@
       border-radius: 999px; background: #f3ecf8; text-align: center; font-size: 11px;
     }
     button.mini { border: none; padding: 2px 8px; font-size: 16px; line-height: 1; }
+    button.mini.teach { font-size: 12px; text-decoration: underline; }
     .status { margin-top: 8px; font-size: 12px; color: #2e7d32; }
     .status.bad { color: rgb(179, 38, 30); }
     .empty { color: rgba(35, 52, 67, 0.7); font-size: 12px; }
@@ -221,9 +292,16 @@
       el('div', { class: 'head' }, [
         el('span', { class: 'title', text: '⚡ TTD Autofill' }),
         el('span', { class: 'keys', text: 'Option+1…9 · Option+A' }),
+        el('button', {
+          class: 'mini teach', text: teach ? 'Cancel' : 'Teach',
+          title: 'Teach a box the extension does not recognise',
+          onclick: () => (teach ? cancelTeach() : (teach = 'choose', lastStatus = { ok: true, text: 'Which detail is not being filled?' }, render())),
+        }),
         el('button', { class: 'mini', text: '–', title: 'Minimise', onclick: () => setCollapsed(true) }),
       ]),
-      body,
+      teach === 'choose'
+        ? el('div', { class: 'row' }, TEACHABLE.map((key) => el('button', { text: teachLabel(key), onclick: () => startTeach(key) })))
+        : body,
     ];
     if (lastStatus) parts.push(el('div', { class: 'status' + (lastStatus.ok ? '' : ' bad'), text: lastStatus.text }));
 
@@ -238,8 +316,18 @@
     checkTimer = setTimeout(updateVisibility, 250);
   }
 
+  // Backup check: a "Pilgrim Details" heading is on screen, even if the
+  // boxes aren't recognised (so Teach can still be used).
+  function headingOnScreen() {
+    const hit = document.evaluate(
+      "//*[normalize-space(text())='Pilgrim Details']", document.body, null,
+      XPathResult.FIRST_ORDERED_NODE_TYPE, null,
+    ).singleNodeValue;
+    return Boolean(hit && engine.util.isVisible(hit));
+  }
+
   function updateVisibility() {
-    const show = engine.hasForm();
+    const show = engine.hasForm() || headingOnScreen();
     if (show) {
       ensureHost();
       host.style.display = '';
@@ -254,6 +342,7 @@
   // Option (Alt) + 1..9 = Person 1..9, Option + A = fill all ticked.
   // We look at e.code (the physical key) because on a Mac Option+1 types "¡".
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && teach) { cancelTeach(); return; }
     if (!e.altKey || e.ctrlKey || e.metaKey || !data) return;
     if (!host || host.style.display === 'none') return;
     const digit = /^Digit([1-9])$/.exec(e.code);

@@ -121,4 +121,15 @@ section { padding: 12px 14px 14px; }
 .fill-result.bad { background: #fdf0ef; color: var(--error); }
 .fill-result ul { margin: 6px 0 0; padding-left: 18px; }
 .fill-result .note { color: var(--warn); margin-top: 6px; }
+.tools {
+  border-top: 1px solid #f0e8f5;
+  padding: 8px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.tools .hint { margin: 0 6px; }
+.tools button:disabled { opacity: 0.45; cursor: default; }
+
 .fill-result .remind { color: var(--ink); margin-top: 6px; font-weight: 600; }

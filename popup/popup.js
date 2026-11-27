@@ -47,6 +47,7 @@
       activeTabId = tab ? tab.id : null;
     } catch (e) { /* ignore */ }
     pageType = kind;
+    $('#capture-btn').disabled = kind === 'other';
 
     const box = $('#page-status');
     box.className = 'page-status ' + kind;
@@ -144,6 +145,7 @@
     const payload = {
       pilgrims: orderedSelection().map(({ name, age, gender, idType, idNumber }) => ({ name, age, gender, idType, idNumber })),
       general: data.general,
+      learned: await TTDStorage.loadLearned(),
     };
     let result;
     try {
@@ -190,6 +192,34 @@
     box.append(el('div', { class: 'remind', text: 'Check every field, then type the CAPTCHA (if any) and press Continue yourself.' }));
   }
 
+  // ---------- capture form layout ----------
+  // Records the form's structure (never the typed values) so the mapping
+  // can be updated if TTD changes the page. Saved on the Profiles page.
+
+  async function captureLayout() {
+    const btn = $('#capture-btn');
+    const note = $('#capture-note');
+    btn.disabled = true;
+    note.textContent = 'Capturing… (dropdowns will flicker open and closed)';
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: activeTabId },
+        files: ['mappings/ttd-form.js', 'content/autofill.js', 'content/capture.js'],
+      });
+      const [run] = await chrome.scripting.executeScript({
+        target: { tabId: activeTabId },
+        func: () => window.__ttdCapture.capture(),
+      });
+      const cap = run && run.result;
+      if (!cap) throw new Error('the page did not answer');
+      await TTDStorage.addCapture(cap);
+      note.textContent = `✓ Saved (${cap.fieldCount} fields). Download it from Manage profiles → Captured forms.`;
+    } catch (e) {
+      note.textContent = 'Could not capture: ' + e.message;
+    }
+    btn.disabled = false;
+  }
+
   // ---------- buttons ----------
 
   function openProfiles() {
@@ -199,6 +229,7 @@
 
   $('#profiles-btn').addEventListener('click', openProfiles);
   $('#fill-btn').addEventListener('click', fillForm);
+  $('#capture-btn').addEventListener('click', captureLayout);
   $('#add-first-btn').addEventListener('click', openProfiles);
   $('#clear-btn').addEventListener('click', async () => {
     selected.clear();

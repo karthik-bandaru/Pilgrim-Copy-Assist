@@ -95,6 +95,26 @@
         </div>
       </form>
     </section>
+    <!-- ===== Captured forms ===== -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Captured forms</h2>
+      </div>
+      <p class="hint">Made with <b>📋 Capture form layout</b> in the toolbar popup. They hold the form's structure only (field names, labels, dropdown choices), never what was typed. Download one and send it to update the field mapping.</p>
+      <ul id="capture-list" class="simple-list"></ul>
+      <p id="capture-empty" class="empty">No captures yet.</p>
+    </section>
+
+    <!-- ===== Taught fields ===== -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Taught fields</h2>
+        <button id="forget-all-btn" type="button" class="danger" hidden>Forget all</button>
+      </div>
+      <p class="hint">Boxes you taught with <b>Teach</b> on the TTD page bar. They are tried before the built-in mapping.</p>
+      <ul id="learned-list" class="simple-list"></ul>
+      <p id="learned-empty" class="empty">Nothing taught. The built-in mapping is used.</p>
+    </section>
   </main>
 
   <div id="toast" class="toast" role="status" hidden></div>

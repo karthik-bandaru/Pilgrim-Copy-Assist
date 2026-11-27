@@ -184,6 +184,89 @@
     await persist('General details saved');
   });
 
+  // ---------- captured forms ----------
+
+  const LABELS = {
+    'pilgrim.name': 'Name', 'pilgrim.age': 'Age', 'pilgrim.gender': 'Gender',
+    'pilgrim.idType': 'Photo ID Proof', 'pilgrim.idNumber': 'Photo ID Number',
+    'general.email': 'Email', 'general.city': 'City', 'general.state': 'State',
+    'general.country': 'Country', 'general.pincode': 'Pincode',
+  };
+
+  function download(filename, object) {
+    const blob = new Blob([JSON.stringify(object, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = el('a', { href: url, download: filename });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function renderCaptures() {
+    const captures = await TTDStorage.loadCaptures();
+    const list = $('#capture-list');
+    list.replaceChildren();
+    $('#capture-empty').hidden = captures.length > 0;
+
+    captures.forEach((cap) => {
+      const when = new Date(cap.capturedAt);
+      const stamp = when.toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      const dl = el('button', { type: 'button', text: 'Download' });
+      const del = el('button', { type: 'button', class: 'danger', text: 'Delete' });
+      dl.addEventListener('click', () => download(`ttd-form-capture-${stamp}.json`, cap));
+      del.addEventListener('click', async () => {
+        const all = await TTDStorage.loadCaptures();
+        await TTDStorage.saveCaptures(all.filter((c) => c.id !== cap.id));
+        renderCaptures();
+      });
+      const dropdowns = Object.keys(cap.dropdowns || {}).length;
+      list.append(el('li', {}, [
+        el('div', {}, [
+          el('div', { class: 'what', text: `${when.toLocaleString()} · ${(cap.headings || [])[0] || cap.title || 'Form'}` }),
+          el('div', { class: 'meta', text: `${cap.page} · ${cap.fieldCount} fields · ${dropdowns} dropdown(s) · ${cap.pilgrimRowsFound} pilgrim row(s)` }),
+        ]),
+        el('div', { class: 'actions' }, [dl, del]),
+      ]));
+    });
+  }
+
+  // ---------- taught fields ----------
+
+  async function renderLearned() {
+    const learned = await TTDStorage.loadLearned();
+    const keys = Object.keys(learned);
+    const list = $('#learned-list');
+    list.replaceChildren();
+    $('#learned-empty').hidden = keys.length > 0;
+    $('#forget-all-btn').hidden = keys.length === 0;
+
+    keys.forEach((key) => {
+      const item = learned[key] || {};
+      const forget = el('button', { type: 'button', class: 'danger', text: 'Forget' });
+      forget.addEventListener('click', async () => {
+        const now = await TTDStorage.loadLearned();
+        delete now[key];
+        await TTDStorage.saveLearned(now);
+        renderLearned();
+      });
+      const meta = el('div', { class: 'meta' }, [
+        el('code', { text: (item.selectors || []).join(', ') }),
+        document.createTextNode(item.taughtAt ? `  · taught ${new Date(item.taughtAt).toLocaleDateString()}` : ''),
+      ]);
+      list.append(el('li', {}, [
+        el('div', {}, [el('div', { class: 'what', text: LABELS[key] || key }), meta]),
+        el('div', { class: 'actions' }, [forget]),
+      ]));
+    });
+  }
+
+  $('#forget-all-btn').addEventListener('click', async () => {
+    if (!confirm('Forget all taught fields? The built-in mapping will be used again.')) return;
+    await TTDStorage.saveLearned({});
+    renderLearned();
+  });
+
   // ---------- start ----------
 
   function fillDropdowns() {
@@ -197,10 +280,14 @@
     fillDropdowns();
     data = await TTDStorage.load();
     render();
-    // If the data changes in another tab, show the new version here.
+    renderCaptures();
+    renderLearned();
+    // If anything changes in another tab, show the new version here.
     TTDStorage.onChange(async () => {
       data = await TTDStorage.load();
       render();
+      renderCaptures();
+      renderLearned();
     });
   }
 
